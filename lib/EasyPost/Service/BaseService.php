@@ -167,6 +167,7 @@ class BaseService
         $params = array_merge($userParams ?? [], [
             'before_id' => $collectionArray[count($collectionArray) - 1]['id']
         ]);
+        unset($params['after_id']);
 
         if (isset($pageSize)) {
             $params['page_size'] = $pageSize;

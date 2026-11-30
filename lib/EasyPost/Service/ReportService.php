@@ -69,6 +69,7 @@ class ReportService extends BaseService
         $params = array_merge($userParams ?? [], [
             'before_id' => $reportArray[count($reportArray) - 1]['id']
         ]);
+        unset($params['after_id']);
 
         if (isset($pageSize)) {
             $params['page_size'] = $pageSize;

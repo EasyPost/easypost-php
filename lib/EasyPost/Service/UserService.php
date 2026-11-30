@@ -131,6 +131,7 @@ class UserService extends BaseService
         $params = array_merge($userParams ?? [], [
             'after_id' => $userArray[count($userArray) - 1]['id']
         ]);
+        unset($params['before_id']);
 
         if (isset($pageSize)) {
             $params['page_size'] = $pageSize;

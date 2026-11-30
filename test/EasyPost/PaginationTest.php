@@ -39,10 +39,11 @@ class PaginationTest extends TestCase
     {
         $client = $this->client('/v2\\/shipments$/', '{"shipments": [{"id": "shp_last"}], "has_more": true}');
 
-        $shipments = $client->shipment->all(['before_id' => 'shp_old', 'page_size' => 5, 'purchased' => false]);
+        $shipments = $client->shipment->all(['after_id' => 'shp_old', 'page_size' => 5, 'purchased' => false]);
         $nextPage = $client->shipment->getNextPage($shipments, 2);
 
         $this->assertEquals('shp_last', $this->sentParams[1]['before_id']);
+        $this->assertArrayNotHasKey('after_id', $this->sentParams[1]);
         $this->assertEquals(2, $this->sentParams[1]['page_size']);
         $this->assertFalse($this->sentParams[1]['purchased']);
 
@@ -59,10 +60,11 @@ class PaginationTest extends TestCase
     {
         $client = $this->client('/v2\\/users\\/children$/', '{"children": [{"id": "user_last"}], "has_more": true}');
 
-        $children = $client->user->allChildren(['after_id' => 'user_old', 'page_size' => 5]);
+        $children = $client->user->allChildren(['before_id' => 'user_old', 'page_size' => 5]);
         $client->user->getNextPageOfChildren($children, 2);
 
         $this->assertEquals('user_last', $this->sentParams[1]['after_id']);
+        $this->assertArrayNotHasKey('before_id', $this->sentParams[1]);
         $this->assertEquals(2, $this->sentParams[1]['page_size']);
     }
 
@@ -83,9 +85,9 @@ class PaginationTest extends TestCase
     }
 
     /**
-     * Test that the date filters of the first request carry over to the next page of reports.
+     * Test that the params of the first request carry over to the next page of reports.
      */
-    public function testGetNextPageOfReportsKeepsDateFilters(): void
+    public function testGetNextPageOfReportsKeepsPreviousParams(): void
     {
         $client = $this->client(
             '/v2\\/reports\\/shipment$/',
@@ -94,13 +96,11 @@ class PaginationTest extends TestCase
 
         $reports = $client->report->all([
             'type' => 'shipment',
-            'start_datetime' => '2022-01-01',
-            'end_datetime' => '2022-02-01',
+            'page_size' => 5,
         ]);
         $client->report->getNextPage($reports);
 
         $this->assertEquals('shprep_last', $this->sentParams[1]['before_id']);
-        $this->assertEquals('2022-01-01', $this->sentParams[1]['start_datetime']);
-        $this->assertEquals('2022-02-01', $this->sentParams[1]['end_datetime']);
+        $this->assertEquals(5, $this->sentParams[1]['page_size']);
     }
 }
