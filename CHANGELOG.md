@@ -2,7 +2,8 @@
 
 ## Next Release
 
-- Fixes `getNextPage` and `getNextPageOfChildren` requesting the same page again when the previous request params already contained a cursor, and ignoring the `pageSize` argument when the previous params had a `page_size`
+- Fixes `getNextPage` and `getNextPageOfChildren` requesting the same page again when the previous request params already contained a cursor, and ignoring the `pageSize` argument when the previous params had a `page_size` (thanks @pcbeingused33)
+- Fixes `report->getNextPage` dropping the date filters of the original `all` call
 
 ## v8.10.0 (2026-11-09)
 

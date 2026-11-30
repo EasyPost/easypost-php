@@ -81,4 +81,26 @@ class PaginationTest extends TestCase
 
         $this->assertEquals('shp_second', $this->sentParams[2]['before_id']);
     }
+
+    /**
+     * Test that the date filters of the first request carry over to the next page of reports.
+     */
+    public function testGetNextPageOfReportsKeepsDateFilters(): void
+    {
+        $client = $this->client(
+            '/v2\\/reports\\/shipment$/',
+            '{"reports": [{"id": "shprep_last", "object": "ShipmentReport"}], "has_more": true}'
+        );
+
+        $reports = $client->report->all([
+            'type' => 'shipment',
+            'start_datetime' => '2022-01-01',
+            'end_datetime' => '2022-02-01',
+        ]);
+        $client->report->getNextPage($reports);
+
+        $this->assertEquals('shprep_last', $this->sentParams[1]['before_id']);
+        $this->assertEquals('2022-01-01', $this->sentParams[1]['start_datetime']);
+        $this->assertEquals('2022-02-01', $this->sentParams[1]['end_datetime']);
+    }
 }

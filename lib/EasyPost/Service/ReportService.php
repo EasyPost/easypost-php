@@ -43,6 +43,7 @@ class ReportService extends BaseService
             unset($params['type']);
             $response = Requestor::request($this->client, HttpMethod::GET, $url, $params);
             $response['type'] = $type;
+            $response['_params'] = $params;
 
             return InternalUtil::convertToEasyPostObject($this->client, $response);
         }
@@ -64,13 +65,13 @@ class ReportService extends BaseService
             throw new EndOfPaginationException();
         }
 
-        $params = [
-            'page_size' => $pageSize,
+        // The new cursor (and page size, if given) must win over the params of the previous request
+        $params = array_merge($userParams ?? [], [
             'before_id' => $reportArray[count($reportArray) - 1]['id']
-        ];
+        ]);
 
-        if (isset($userParams)) {
-            $params = array_merge($params, $userParams);
+        if (isset($pageSize)) {
+            $params['page_size'] = $pageSize;
         }
 
         $url = self::reportUrl($reportArray[0]->object);
