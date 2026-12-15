@@ -66,7 +66,8 @@ class InsuranceService extends BaseService
      */
     public function refund(string $id): mixed
     {
-        $response = Requestor::request($this->client, HttpMethod::POST, "/insurances/{$id}/refund");
+        $url = '/insurances/' . InternalUtil::encodePathSegment($id) . '/refund';
+        $response = Requestor::request($this->client, HttpMethod::POST, $url);
 
         return InternalUtil::convertToEasyPostObject($this->client, $response);
     }

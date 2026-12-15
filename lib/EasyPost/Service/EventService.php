@@ -69,7 +69,8 @@ class EventService extends BaseService
      */
     public function retrievePayload(string $id, string $payloadId): mixed
     {
-        $url = $this->instanceUrl(self::serviceModelClassName(self::class), $id) . '/payloads/' . $payloadId;
+        $url = $this->instanceUrl(self::serviceModelClassName(self::class), $id)
+            . '/payloads/' . InternalUtil::encodePathSegment($payloadId);
 
         $response = Requestor::request($this->client, HttpMethod::GET, $url);
 

@@ -83,7 +83,8 @@ class ApiKeyService extends BaseService
      */
     public function enable(string $id): mixed
     {
-        $response = Requestor::request($this->client, HttpMethod::POST, "/api_keys/{$id}/enable");
+        $url = '/api_keys/' . InternalUtil::encodePathSegment($id) . '/enable';
+        $response = Requestor::request($this->client, HttpMethod::POST, $url);
 
         return InternalUtil::convertToEasyPostObject($this->client, $response);
     }
@@ -96,7 +97,8 @@ class ApiKeyService extends BaseService
      */
     public function disable(string $id): mixed
     {
-        $response = Requestor::request($this->client, HttpMethod::POST, "/api_keys/{$id}/disable");
+        $url = '/api_keys/' . InternalUtil::encodePathSegment($id) . '/disable';
+        $response = Requestor::request($this->client, HttpMethod::POST, $url);
 
         return InternalUtil::convertToEasyPostObject($this->client, $response);
     }

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Next Release
+
+- Encodes ids and other path parameters as single URL path segments and throws an `InvalidParameterException` for empty, `.` and `..` values, so an id containing `/` or `..` can no longer redirect a request to a different API resource. Fixes `apiKey->enable`/`disable`, `claim->cancel`, `insurance->refund`, `referralCustomer->updateEmail`, `event->retrievePayload`, the `fedexRegistration` methods and the `billing` payment method calls, which interpolated ids unencoded
+
 ## v8.10.1 (2026-11-30)
 
 - Fixes `getNextPage` and `getNextPageOfChildren` requesting the same page again when the previous request params already contained a cursor, and ignoring the `pageSize` argument when the previous params had a `page_size`, and sending both `before_id` and `after_id` when the previous params already contained the other cursor (thanks @pcbeingused33)
