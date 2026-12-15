@@ -63,7 +63,8 @@ class ReferralCustomerService extends BaseService
             ]
         ];
 
-        Requestor::request($this->client, HttpMethod::PUT, "/referral_customers/{$userId}", $wrappedParams);
+        $url = '/referral_customers/' . InternalUtil::encodePathSegment($userId);
+        Requestor::request($this->client, HttpMethod::PUT, $url, $wrappedParams);
     }
 
     /**

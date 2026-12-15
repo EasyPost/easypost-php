@@ -91,7 +91,7 @@ class BaseService
         $id = Requestor::utf8($id);
         $classUrl = self::classUrl($class);
 
-        return "{$classUrl}/" . urlencode($id);
+        return "{$classUrl}/" . InternalUtil::encodePathSegment($id);
     }
 
     /**

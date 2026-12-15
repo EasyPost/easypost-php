@@ -45,7 +45,7 @@ class BillingService extends BaseService
     {
         [$paymentMethodEndpoint, $paymentMethodId] = self::getPaymentInfo(strtolower($priority));
 
-        $url = $paymentMethodEndpoint . "/$paymentMethodId/charges";
+        $url = $paymentMethodEndpoint . '/' . InternalUtil::encodePathSegment($paymentMethodId) . '/charges';
         $wrappedParams = ['amount' => $amount];
 
         Requestor::request($this->client, HttpMethod::POST, $url, $wrappedParams);
@@ -60,7 +60,7 @@ class BillingService extends BaseService
     public function deletePaymentMethod(string $priority): void
     {
         [$paymentMethodEndpoint, $paymentMethodId] = self::getPaymentInfo(strtolower($priority));
-        $url = $paymentMethodEndpoint . "/$paymentMethodId";
+        $url = $paymentMethodEndpoint . '/' . InternalUtil::encodePathSegment($paymentMethodId);
 
         Requestor::request($this->client, HttpMethod::DELETE, $url);
     }

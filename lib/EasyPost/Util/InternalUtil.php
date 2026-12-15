@@ -18,6 +18,7 @@ use EasyPost\EndShipper;
 use EasyPost\Event;
 use EasyPost\Exception\General\EasyPostException;
 use EasyPost\Exception\General\FilteringException;
+use EasyPost\Exception\General\InvalidParameterException;
 use EasyPost\Fee;
 use EasyPost\Insurance;
 use EasyPost\Order;
@@ -268,5 +269,26 @@ abstract class InternalUtil
         }
 
         return $params;
+    }
+
+    /**
+     * Encode a caller-supplied value (usually an object ID) so it stays a single URL path segment.
+     *
+     * rawurlencode escapes `/`, `?`, `#` and `%`, but leaves `.` alone, so the dot segments `.` and `..`
+     * (and the empty string) are rejected outright. Without this, an ID such as `../api_keys/ak_123`
+     * would be resolved by the HTTP stack into a different API path.
+     *
+     * @param mixed $value
+     * @return string
+     * @throws InvalidParameterException
+     */
+    public static function encodePathSegment(mixed $value): string
+    {
+        $segment = (string)$value;
+        if ($segment === '' || $segment === '.' || $segment === '..') {
+            throw new InvalidParameterException(sprintf(Constants::INVALID_PATH_PARAMETER_ERROR, $segment));
+        }
+
+        return rawurlencode($segment);
     }
 }

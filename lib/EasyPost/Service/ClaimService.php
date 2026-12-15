@@ -64,7 +64,8 @@ class ClaimService extends BaseService
      */
     public function cancel(string $id): mixed
     {
-        $response = Requestor::request($this->client, HttpMethod::POST, "/claims/{$id}/cancel");
+        $url = '/claims/' . InternalUtil::encodePathSegment($id) . '/cancel';
+        $response = Requestor::request($this->client, HttpMethod::POST, $url);
 
         return InternalUtil::convertToEasyPostObject($this->client, $response);
     }
