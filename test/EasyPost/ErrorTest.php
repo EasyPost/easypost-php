@@ -4,6 +4,7 @@ namespace EasyPost\Test;
 
 use EasyPost\EasyPostClient;
 use EasyPost\Exception\Api\ApiException;
+use EasyPost\Exception\Api\JsonException;
 use EasyPost\Exception\General\EasyPostException;
 use EasyPost\Http\Requestor;
 use PHPUnit\Framework\TestCase;
@@ -164,5 +165,58 @@ Field errors:
                 $error->getMessage()
             );
         }
+    }
+
+    /**
+     * Test that non-JSON error responses (e.g. HTML 502 from a proxy) throw JsonException instead of TypeError.
+     */
+    public function testInterpretResponseNonJsonErrorBody(): void
+    {
+        $body = '<html><body>502 Bad Gateway</body></html>';
+
+        try {
+            Requestor::interpretResponse($body, 502);
+            $this->fail('Expected JsonException to be thrown');
+        } catch (JsonException $error) {
+            $this->assertEquals(502, $error->getHttpStatus());
+            $this->assertEquals($body, $error->getHttpBody());
+            $this->assertStringContainsString('Invalid response body from API', $error->getMessage());
+        }
+    }
+
+    /**
+     * Test that empty non-2xx error responses throw JsonException instead of TypeError.
+     */
+    public function testInterpretResponseEmptyErrorBody(): void
+    {
+        try {
+            Requestor::interpretResponse('', 503);
+            $this->fail('Expected JsonException to be thrown');
+        } catch (JsonException $error) {
+            $this->assertEquals(503, $error->getHttpStatus());
+            $this->assertEquals('', $error->getHttpBody());
+        }
+    }
+
+    /**
+     * Test that non-object JSON error responses throw JsonException instead of TypeError.
+     */
+    public function testInterpretResponseScalarJsonErrorBody(): void
+    {
+        try {
+            Requestor::interpretResponse('"Service Unavailable"', 503);
+            $this->fail('Expected JsonException to be thrown');
+        } catch (JsonException $error) {
+            $this->assertEquals(503, $error->getHttpStatus());
+            $this->assertEquals('"Service Unavailable"', $error->getHttpBody());
+        }
+    }
+
+    /**
+     * Test that empty 2xx responses (e.g. 204 No Content) still return null.
+     */
+    public function testInterpretResponseEmpty2xxBody(): void
+    {
+        $this->assertNull(Requestor::interpretResponse('', 204));
     }
 }
