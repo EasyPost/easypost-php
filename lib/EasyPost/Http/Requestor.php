@@ -23,7 +23,6 @@ use EasyPost\Exception\Api\ServiceUnavailableException;
 use EasyPost\Exception\Api\TimeoutException;
 use EasyPost\Exception\Api\UnauthorizedException;
 use EasyPost\Exception\Api\UnknownApiException;
-use Exception;
 
 class Requestor
 {
@@ -238,9 +237,13 @@ class Requestor
      */
     public static function interpretResponse(string $httpBody, int $httpStatus): mixed
     {
+        if ($httpBody === '' && $httpStatus >= 200 && $httpStatus < 300) {
+            return null;
+        }
+
         try {
-            $response = json_decode($httpBody, true);
-        } catch (Exception $e) { // @phpstan-ignore-line
+            $response = json_decode($httpBody, true, 512, JSON_THROW_ON_ERROR);
+        } catch (\JsonException $e) {
             throw new JsonException(
                 "Invalid response body from API: HTTP Status: ({$httpStatus}) {$httpBody}",
                 $httpStatus,
@@ -249,6 +252,14 @@ class Requestor
         }
 
         if ($httpStatus < 200 || $httpStatus >= 300) {
+            if (!is_array($response)) {
+                throw new JsonException(
+                    "Invalid response body from API: HTTP Status: ({$httpStatus}) {$httpBody}",
+                    $httpStatus,
+                    $httpBody
+                );
+            }
+
             self::handleApiError($httpBody, $httpStatus, $response);
         }
 
