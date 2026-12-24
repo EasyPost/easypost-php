@@ -1,11 +1,20 @@
 # CHANGELOG
 
-## Next Release
+## v8.10.1 (2026-11-30)
+
+- Fixes `getNextPage` and `getNextPageOfChildren` requesting the same page again when the previous request params already contained a cursor, and ignoring the `pageSize` argument when the previous params had a `page_size`, and sending both `before_id` and `after_id` when the previous params already contained the other cursor (thanks @pcbeingused33)
+
+## v8.10.0 (2026-11-09)
+
+- Adds `delivery_evidence` to `Tracker` and a `DeliveryEvidence` model
+
+## v8.9.0 (2026-10-27)
 
 - Adds `surcharges` to `Rate` and a `Surcharge` model
 - Removes the deprecated, unusable `addCreditCard` function
   - Stripe has disabled the ability to pass plain credit card details over the wire and now requires using [Stripe.js/Elements/Checkout](https://support.stripe.com/questions/card-tokenization-restrictions-using-publishable-keys). Follow the [Decentralized (EasyPost-Manage Billing) Guide](https://docs.easypost.com/guides/get-started-with-forge/easypost-managed-billing-guide#referralcustomer-billing-management) for more details on the new flow to use.
   - Makes `referralCustomer.retrieveEasypostStripeApiKey` public to help facilitate adding credit cards using Stripe.js
+- Adds support for `FedexDefaultAccount`, `GofoWalletAccount`, `UpsDapAccount`, `UniUniWalletAccount`, and `VehoWalletAccount` by properly routing carrier-account create requests to the `/carrier_accounts/open` endpoint
 
 ## v8.8.3 (2026-08-26)
 
