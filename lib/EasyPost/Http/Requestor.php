@@ -23,6 +23,8 @@ use EasyPost\Exception\Api\ServiceUnavailableException;
 use EasyPost\Exception\Api\TimeoutException;
 use EasyPost\Exception\Api\UnauthorizedException;
 use EasyPost\Exception\Api\UnknownApiException;
+use EasyPost\Exception\General\InvalidParameterException;
+use EasyPost\Util\InternalUtil;
 use Exception;
 
 class Requestor
@@ -133,6 +135,7 @@ class Requestor
      * @param bool $beta
      * @return array<mixed>
      * @throws HttpException
+     * @throws InvalidParameterException
      * @throws TimeoutException
      */
     private static function requestRaw(
@@ -147,6 +150,7 @@ class Requestor
         } else {
             $method = strtoupper($method);
         }
+        InternalUtil::checkPathSegments($url);
         $absoluteUrl = self::absoluteUrl($client, $url, $beta);
         $requestOptions = [
             'http_errors' => false, // we set this false here so we can do our own error handling

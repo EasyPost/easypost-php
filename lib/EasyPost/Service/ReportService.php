@@ -5,6 +5,7 @@ namespace EasyPost\Service;
 use EasyPost\Http\HttpMethod;
 use EasyPost\Constant\Constants;
 use EasyPost\Exception\General\EndOfPaginationException;
+use EasyPost\Exception\General\InvalidParameterException;
 use EasyPost\Exception\General\MissingParameterException;
 use EasyPost\Http\Requestor;
 use EasyPost\Util\InternalUtil;
@@ -30,6 +31,7 @@ class ReportService extends BaseService
      *
      * @param mixed $params
      * @return mixed
+     * @throws InvalidParameterException
      * @throws MissingParameterException
      */
     public function all(mixed $params = null): mixed
@@ -94,6 +96,7 @@ class ReportService extends BaseService
      *
      * @param mixed $params
      * @return mixed
+     * @throws InvalidParameterException
      * @throws MissingParameterException
      */
     public function create(mixed $params = null): mixed
@@ -114,6 +117,7 @@ class ReportService extends BaseService
      *
      * @param string $type
      * @return mixed
+     * @throws InvalidParameterException
      */
     private function reportUrl(string $type): mixed
     {
@@ -129,8 +133,7 @@ class ReportService extends BaseService
 
         $type = strtolower($type);
         $type = str_replace('_report', '', $type);
-        $name = urlencode($type);
 
-        return "/reports/{$name}";
+        return '/reports/' . InternalUtil::encodePathSegment($type);
     }
 }

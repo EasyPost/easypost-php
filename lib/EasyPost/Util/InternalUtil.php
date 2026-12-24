@@ -18,6 +18,7 @@ use EasyPost\EndShipper;
 use EasyPost\Event;
 use EasyPost\Exception\General\EasyPostException;
 use EasyPost\Exception\General\FilteringException;
+use EasyPost\Exception\General\InvalidParameterException;
 use EasyPost\Fee;
 use EasyPost\Insurance;
 use EasyPost\Order;
@@ -268,5 +269,50 @@ abstract class InternalUtil
         }
 
         return $params;
+    }
+
+    /**
+     * Encode a caller-supplied value (usually an object ID) so it stays a single URL path segment.
+     *
+     * rawurlencode escapes `/`, `?`, `#` and `%`, but leaves `.` alone, so the dot segments `.` and `..`
+     * (and the empty string) are rejected outright. Without this, an ID such as `../api_keys/ak_123`
+     * would be resolved by the HTTP stack into a different API path.
+     *
+     * @param mixed $value
+     * @return string
+     * @throws InvalidParameterException
+     */
+    public static function encodePathSegment(mixed $value): string
+    {
+        $segment = (string)$value;
+        if ($segment === '' || $segment === '.' || $segment === '..') {
+            throw new InvalidParameterException(sprintf(Constants::INVALID_PATH_PARAMETER_ERROR, $segment));
+        }
+
+        return rawurlencode($segment);
+    }
+
+    /**
+     * Reject a request path with an empty, `.` or `..` segment.
+     *
+     * Literal paths in this library never contain one, so such a segment can only come from an unencoded path
+     * parameter, and Guzzle would otherwise resolve it into a different API resource. `%2e` and `\` are treated as
+     * `.` and `/`, as some HTTP stacks do. The query string is not checked.
+     *
+     * @param string $path
+     * @return void
+     * @throws InvalidParameterException
+     */
+    public static function checkPathSegments(string $path): void
+    {
+        $segments = substr($path, 0, strcspn($path, '?#'));
+        $segments = str_replace(['%2e', '%2E', '\\'], ['.', '.', '/'], $segments);
+        if (str_starts_with($segments, '/')) {
+            $segments = substr($segments, 1);
+        }
+
+        if (array_intersect(explode('/', $segments), ['', '.', '..'])) {
+            throw new InvalidParameterException(sprintf(Constants::INVALID_PATH_ERROR, $path));
+        }
     }
 }

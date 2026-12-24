@@ -22,7 +22,7 @@ class FedExRegistrationService extends BaseService
     public function registerAddress(string $fedexAccountNumber, mixed $params = null): mixed
     {
         $wrappedParams = $this->wrapAddressValidation($params);
-        $url = "/fedex_registrations/{$fedexAccountNumber}/address";
+        $url = '/fedex_registrations/' . InternalUtil::encodePathSegment($fedexAccountNumber) . '/address';
 
         $response = Requestor::request($this->client, HttpMethod::POST, $url, $wrappedParams);
 
@@ -43,7 +43,7 @@ class FedExRegistrationService extends BaseService
         $wrappedParams['pin_method'] = [
             'option' => $pinMethodOption,
         ];
-        $url = "/fedex_registrations/{$fedexAccountNumber}/pin";
+        $url = '/fedex_registrations/' . InternalUtil::encodePathSegment($fedexAccountNumber) . '/pin';
 
         $response = Requestor::request($this->client, HttpMethod::POST, $url, $wrappedParams);
 
@@ -60,7 +60,7 @@ class FedExRegistrationService extends BaseService
     public function validatePin(string $fedexAccountNumber, mixed $params = null): mixed
     {
         $wrappedParams = $this->wrapPinValidation($params);
-        $url = "/fedex_registrations/{$fedexAccountNumber}/pin/validate";
+        $url = '/fedex_registrations/' . InternalUtil::encodePathSegment($fedexAccountNumber) . '/pin/validate';
 
         $response = Requestor::request($this->client, HttpMethod::POST, $url, $wrappedParams);
 
@@ -77,7 +77,7 @@ class FedExRegistrationService extends BaseService
     public function submitInvoice(string $fedexAccountNumber, mixed $params = null): mixed
     {
         $wrappedParams = $this->wrapInvoiceValidation($params);
-        $url = "/fedex_registrations/{$fedexAccountNumber}/invoice";
+        $url = '/fedex_registrations/' . InternalUtil::encodePathSegment($fedexAccountNumber) . '/invoice';
 
         $response = Requestor::request($this->client, HttpMethod::POST, $url, $wrappedParams);
 
