@@ -291,4 +291,28 @@ abstract class InternalUtil
 
         return rawurlencode($segment);
     }
+
+    /**
+     * Reject a request path with an empty, `.` or `..` segment.
+     *
+     * Literal paths in this library never contain one, so such a segment can only come from an unencoded path
+     * parameter, and Guzzle would otherwise resolve it into a different API resource. `%2e` and `\` are treated as
+     * `.` and `/`, as some HTTP stacks do. The query string is not checked.
+     *
+     * @param string $path
+     * @return void
+     * @throws InvalidParameterException
+     */
+    public static function checkPathSegments(string $path): void
+    {
+        $segments = substr($path, 0, strcspn($path, '?#'));
+        $segments = str_replace(['%2e', '%2E', '\\'], ['.', '.', '/'], $segments);
+        if (str_starts_with($segments, '/')) {
+            $segments = substr($segments, 1);
+        }
+
+        if (array_intersect(explode('/', $segments), ['', '.', '..'])) {
+            throw new InvalidParameterException(sprintf(Constants::INVALID_PATH_ERROR, $path));
+        }
+    }
 }
