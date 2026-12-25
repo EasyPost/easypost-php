@@ -72,7 +72,12 @@ class Requestor
         if (is_null($data)) {
             return [];
         } elseif ($data instanceof EasyPostObject) {
-            return ['id' => self::utf8($data->id)]; // @phpstan-ignore-line
+            // Objects without an ID (eg: shipment options) can't be sent as a reference, send their contents instead
+            if (!isset($data->id)) {
+                return self::encodeObjects((object)$data->__toArray());
+            }
+
+            return ['id' => self::utf8($data->id)];
         } elseif ($data === true) {
             return 'true';
         } elseif ($data === false) {

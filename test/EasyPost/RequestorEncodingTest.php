@@ -7,6 +7,7 @@ use EasyPost\Test\Mocking\MockingUtility;
 use EasyPost\Test\Mocking\MockRequest;
 use EasyPost\Test\Mocking\MockRequestMatchRule;
 use EasyPost\Test\Mocking\MockRequestResponseInfo;
+use EasyPost\Util\InternalUtil;
 use PHPUnit\Framework\TestCase;
 
 class RequestorEncodingTest extends TestCase
@@ -95,5 +96,49 @@ class RequestorEncodingTest extends TestCase
         $this->assertIsObject($requestPayload['shipment']['options']);
         $this->assertSame('DDP', $requestPayload['shipment']['options']->incoterm); // @phpstan-ignore-line
         $this->assertFalse(property_exists($requestPayload['shipment']['options'], 'currency'));
+    }
+
+    public function testEasyPostObjectWithoutIdIsEncodedWithItsContents(): void
+    {
+        $client = $this->getMockClient();
+        $requestPayload = null;
+
+        $client->subscribeToRequestHook(function (array $args) use (&$requestPayload): void {
+            $requestPayload = $args['request_body'];
+        });
+
+        $shipment = InternalUtil::convertToEasyPostObject($client, [
+            'id' => 'shp_123',
+            'object' => 'Shipment',
+            'parcel' => ['id' => 'prcl_123', 'object' => 'Parcel', 'weight' => 10],
+            'options' => ['label_format' => 'ZPL', 'invoice_number' => null, 'payment' => ['type' => 'SENDER']],
+        ]);
+
+        $client->shipment->create([
+            'parcel' => $shipment->parcel,
+            'options' => $shipment->options,
+        ]);
+
+        $this->assertSame(
+            '{"shipment":{"parcel":{"id":"prcl_123"},'
+            . '"options":{"label_format":"ZPL","payment":{"type":"SENDER"}}}}',
+            json_encode($requestPayload)
+        );
+    }
+
+    public function testEasyPostObjectWithoutIdOrValuesBecomesEmptyJsonObject(): void
+    {
+        $client = $this->getMockClient();
+        $requestPayload = null;
+
+        $client->subscribeToRequestHook(function (array $args) use (&$requestPayload): void {
+            $requestPayload = $args['request_body'];
+        });
+
+        $client->shipment->create([
+            'options' => InternalUtil::convertToEasyPostObject($client, ['invoice_number' => null]),
+        ]);
+
+        $this->assertSame('{"shipment":{"options":{}}}', json_encode($requestPayload));
     }
 }
