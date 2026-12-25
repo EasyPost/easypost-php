@@ -60,8 +60,9 @@ abstract class Util
             'percentile_99',
         ];
         $lowestSmartRate = false;
+        $deliveryAccuracy = strtolower($deliveryAccuracy);
 
-        if (!in_array(strtolower($deliveryAccuracy), $validDeliveryAccuracyValues)) {
+        if (!in_array($deliveryAccuracy, $validDeliveryAccuracyValues)) {
             $jsonValidList = json_encode($validDeliveryAccuracyValues);
             throw new InvalidParameterException(
                 sprintf(Constants::INVALID_PARAMETER_ERROR_WITH_SUGGESTION, 'delivery_accuracy', $jsonValidList)
